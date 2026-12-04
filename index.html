@@ -3,104 +3,542 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#08111f">
+  <meta name="theme-color" content="#060d1b">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.json">
   <title>CNX Emoji Encoder</title>
   <style>
+    :root {
+      --bg: #050b16;
+      --card: rgba(13, 24, 44, 0.85);
+      --card-inner: rgba(8, 16, 31, 0.75);
+      --border: rgba(56, 84, 130, 0.35);
+      --text: #f0f6ff;
+      --muted: #8ea3c2;
+      --cyan: #18b0f0;
+      --purple: #6e56cf;
+      --green: #10b981;
+      --danger: #f87171;
+    }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
     body {
       margin: 0;
-      padding: env(safe-area-inset-top, 18px) 18px env(safe-area-inset-bottom, 18px) 18px;
-      background: #08111f;
-      color: #eef4ff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      padding: env(safe-area-inset-top, 20px) 16px env(safe-area-inset-bottom, 28px) 16px;
+      background: radial-gradient(circle at 15% 10%, #0f2347 0%, var(--bg) 45%, #040812 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
       min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
       display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .badge {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(24, 176, 240, 0.12);
+      border: 1px solid rgba(24, 176, 240, 0.3);
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 600;
     }
-    .app {
+
+    /* Topo: Hero + Autenticação */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .hero-title {
+      font-size: 32px;
+      font-weight: 800;
+      margin: 12px 0 10px;
+      letter-spacing: -0.5px;
+    }
+
+    .hero-desc {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .mini-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .mini-card {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .mini-card h4 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+
+    .mini-card p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Card de Login/Cadastro */
+    .auth-box {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #060d1a;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--cyan);
+      color: #031322;
+      box-shadow: 0 2px 10px rgba(24, 176, 240, 0.35);
+    }
+
+    .auth-box h3 { margin: 4px 0 2px; font-size: 18px; }
+    .auth-sub { margin: 0 0 8px; font-size: 12px; color: var(--muted); }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .field label { font-size: 12px; font-weight: 600; color: #cbd5e1; }
+    .field input {
       width: 100%;
-      max-width: 520px;
-      background: #101d30;
-      border: 1px solid #263954;
-      border-radius: 20px;
-      padding: 22px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #060e1d;
+      color: white;
+      font-size: 14px;
+      outline: none;
     }
-    h1 { margin: 0 0 7px; font-size: 24px; display: flex; align-items: center; gap: 8px; }
-    .sub, .note { color: #9fb1ca; font-size: 13px; line-height: 1.5; }
-    label { display: block; margin: 17px 0 8px; font-weight: bold; font-size: 14px; }
+    .field input:focus { border-color: var(--cyan); }
+
+    .btn-cyan {
+      width: 100%;
+      border: 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--cyan);
+      color: #031322;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .status-bar {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(15, 29, 54, 0.9);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .status-bar.ok { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
+    .status-bar.err { color: #fca5a5; border-color: rgba(248, 113, 113, 0.4); }
+
+    /* Sessão ativa */
+    .session-panel {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .session-panel.visible { display: flex; }
+    .session-info h2 { margin: 8px 0 4px; font-size: 20px; }
+    .session-info p { margin: 0; font-size: 13px; color: var(--muted); }
+    .btn-logout {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: white;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Ferramenta Principal */
+    .tool-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .tool-title { margin: 0 0 16px; font-size: 20px; }
+
+    .io-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .io-box label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #cbd5e1;
+    }
+
     textarea {
       width: 100%;
-      min-height: 120px;
+      min-height: 140px;
       resize: vertical;
-      border: 1px solid #314761;
-      border-radius: 12px;
-      background: #091525;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #060e1d;
       color: white;
       padding: 14px;
       font-size: 16px;
       outline: none;
-      transition: border-color 0.2s;
     }
-    textarea:focus { border-color: #16a6e8; }
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    textarea:focus { border-color: var(--cyan); }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
       gap: 10px;
-      margin-top: 12px;
+      margin-top: 14px;
     }
-    button {
+
+    .btn-action {
       border: 0;
-      border-radius: 11px;
-      padding: 14px 10px;
-      font-weight: bold;
-      font-size: 14px;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-weight: 700;
+      font-size: 13px;
       cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    button:active { transform: scale(0.98); }
-    .primary { background: #16a6e8; color: #04111d; }
-    .secondary { background: #20334d; color: white; }
-    .clear { background: #2a2438; color: #f2a7b5; grid-column: span 2; padding: 10px; font-size: 13px; }
-    .copy { width: 100%; margin-top: 10px; background: #1d9b72; color: white; }
-    .status { min-height: 20px; color: #62dfb0; font-size: 13px; margin-top: 9px; font-weight: 500; }
-    .status.error { color: #ff7b89; }
-    @media (max-width: 380px) {
-      .app { padding: 16px; }
-      .actions { grid-template-columns: 1fr; }
-      .clear { grid-column: span 1; }
+
+    .btn-enc { background: var(--cyan); color: #031322; }
+    .btn-dec { background: var(--purple); color: white; }
+    .btn-copy { background: #1c2c47; color: white; border: 1px solid var(--border); }
+    .btn-sub { background: rgba(255, 255, 255, 0.06); color: #e2e8f0; border: 1px solid var(--border); }
+
+    .tool-locked {
+      opacity: 0.55;
+      pointer-events: none;
+      filter: grayscale(0.3);
+    }
+
+    .footer-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 820px) {
+      .hero-grid, .io-grid, .mini-cards, .footer-cards {
+        grid-template-columns: 1fr;
+      }
+      .hero-title { font-size: 26px; }
+      .session-panel.visible { flex-direction: column; align-items: flex-start; }
     }
   </style>
 </head>
 <body>
-  <main class="app">
-    <h1>🔐 CNX Emoji Encoder</h1>
-    <p class="sub">Transforme mensagens em emojis e decodifique quando quiser.</p>
+  <div class="container">
+    <!-- Bloco Superior: Apresentação + Login/Cadastro -->
+    <section class="panel hero-grid">
+      <div class="hero-left">
+        <div>
+          <span class="badge">Experiência BR</span>
+          <h1 class="hero-title">CNX Emoji Encoder</h1>
+          <p class="hero-desc">
+            Um codificador visual em português do Brasil com autenticação, interface premium e efeitos interativos para deixar o uso mais marcante sem perder a simplicidade.
+          </p>
+        </div>
 
-    <label for="entrada">Sua mensagem</label>
-    <textarea id="entrada" placeholder="Digite sua mensagem ou cole os emojis aqui..."></textarea>
+        <div class="mini-cards">
+          <div class="mini-card">
+            <h4>Cadastro rápido</h4>
+            <p>Entre em segundos e continue do ponto em que parou.</p>
+          </div>
+          <div class="mini-card">
+            <h4>Encode e decode</h4>
+            <p>O mecanismo original foi preservado e refinado.</p>
+          </div>
+          <div class="mini-card">
+            <h4>Pronto para compartilhar</h4>
+            <p>Estrutura organizada para evolução e publicação.</p>
+          </div>
+        </div>
+      </div>
 
-    <div class="actions">
-      <button class="primary" id="enc">✨ CODIFICAR</button>
-      <button class="secondary" id="dec">🔎 DECODIFICAR</button>
-      <button class="clear" id="clear">🧹 LIMPAR CAMPOS</button>
-    </div>
+      <div class="auth-box">
+        <div class="tabs">
+          <button class="tab-btn active" id="tabLogin">Entrar</button>
+          <button class="tab-btn" id="tabRegister">Cadastrar</button>
+        </div>
 
-    <label for="saida">Resultado</label>
-    <textarea id="saida" placeholder="O resultado aparecerá aqui..." readonly></textarea>
+        <!-- Formulário Entrar -->
+        <form id="formLogin">
+          <h3>Acesse sua conta</h3>
+          <p class="auth-sub">Use seu e-mail para liberar o codificador.</p>
+          <div class="field">
+            <label for="loginEmail">E-mail</label>
+            <input type="email" id="loginEmail" placeholder="voce@exemplo.com.br" required>
+          </div>
+          <div class="field">
+            <label for="loginPass">Senha</label>
+            <input type="password" id="loginPass" placeholder="Digite sua senha" required>
+          </div>
+          <button type="submit" class="btn-cyan">Entrar agora</button>
+        </form>
 
-    <button class="copy" id="copy">📋 COPIAR RESULTADO</button>
-    <div class="status" id="status"></div>
+        <!-- Formulário Cadastrar -->
+        <form id="formRegister" class="hidden">
+          <h3>Crie seu acesso</h3>
+          <p class="auth-sub">Cadastro simples para começar a codificar.</p>
+          <div class="field">
+            <label for="regName">Nome</label>
+            <input type="text" id="regName" placeholder="Seu nome" required>
+          </div>
+          <div class="field">
+            <label for="regEmail">E-mail</label>
+            <input type="email" id="regEmail" placeholder="voce@exemplo.com.br" required>
+          </div>
+          <div class="field">
+            <label for="regPass">Senha</label>
+            <input type="password" id="regPass" placeholder="Mínimo de 6 caracteres" minlength="6" required>
+          </div>
+          <button type="submit" class="btn-cyan">Criar conta</button>
+        </form>
 
-    <p class="note">Codificador recreativo, não é criptografia segura. Para decodificar, cole a sequência de emojis no campo acima.</p>
-  </main>
+        <div class="status-bar" id="authStatus">Faça login ou cadastro para acessar o codificador.</div>
+      </div>
+    </section>
+
+    <!-- Barra de Sessão Ativa -->
+    <section class="panel session-panel" id="sessionPanel">
+      <div class="session-info">
+        <span class="badge">Sessão ativa</span>
+        <h2 id="welcomeTitle">Bem-vindo</h2>
+        <p>Seu acesso está liberado. O codificador abaixo continua funcionando como antes, agora com uma experiência mais moderna.</p>
+      </div>
+      <button class="btn-logout" id="btnLogout">Sair</button>
+    </section>
+
+    <!-- Bloco Principal: Codificador de Mensagens -->
+    <section class="panel tool-locked" id="toolPanel">
+      <div class="tool-header">
+        <span class="badge">Ferramenta principal</span>
+        <div class="pills">
+          <span class="pill">pt-BR</span>
+          <span class="pill">Efeitos visuais</span>
+          <span class="pill">Login integrado</span>
+        </div>
+      </div>
+
+      <h2 class="tool-title">Codificador de mensagens</h2>
+
+      <div class="io-grid">
+        <div class="io-box">
+          <label for="entrada">Sua mensagem</label>
+          <textarea id="entrada" placeholder="Digite sua mensagem aqui..."></textarea>
+        </div>
+        <div class="io-box">
+          <label for="saida">Resultado</label>
+          <textarea id="saida" placeholder="O resultado aparecerá aqui..." readonly></textarea>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-action btn-enc" id="btnEnc">✨ Codificar</button>
+        <button class="btn-action btn-dec" id="btnDec">🔮 Decodificar</button>
+        <button class="btn-action btn-copy" id="btnCopy">📋 Copiar resultado</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-action btn-sub" id="btnExample">Inserir exemplo brasileiro</button>
+        <button class="btn-action btn-sub" id="btnClear">Limpar campos</button>
+      </div>
+
+      <div class="status-bar" id="toolStatus" style="margin-top: 14px;">Aguardando sua mensagem.</div>
+
+      <div class="footer-cards">
+        <div class="mini-card">
+          <h4>Como usar</h4>
+          <p>Digite uma frase e clique em codificar. Para reverter, cole a sequência de emojis e use decodificar.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Compatibilidade</h4>
+          <p>O conjunto de símbolos especiais e acentos do português brasileiro continua suportado.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Aviso</h4>
+          <p>O recurso é recreativo. Ele não substitui métodos reais de proteção ou criptografia segura.</p>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <script>
+    const $ = id => document.getElementById(id);
+
+    // --- Sistema de Autenticação Local ---
+    const USERS_KEY = 'cnx_users_v1';
+    const SESSION_KEY = 'cnx_session_v1';
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+    }
+
+    function setAuthStatus(msg, type = '') {
+      const el = $('authStatus');
+      el.textContent = msg;
+      el.className = 'status-bar' + (type ? ' ' + type : '');
+    }
+
+    function updateUIForSession() {
+      const user = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      if (user) {
+        $('sessionPanel').classList.add('visible');
+        $('welcomeTitle').textContent = `Bem-vindo, ${user.name}`;
+        $('toolPanel').classList.remove('tool-locked');
+        $('toolStatus').textContent = 'Pronto para codificar ou decodificar sua mensagem.';
+      } else {
+        $('sessionPanel').classList.remove('visible');
+        $('toolPanel').classList.add('tool-locked');
+      }
+    }
+
+    $('tabLogin').onclick = () => {
+      $('tabLogin').classList.add('active');
+      $('tabRegister').classList.remove('active');
+      $('formLogin').classList.remove('hidden');
+      $('formRegister').classList.add('hidden');
+    };
+
+    $('tabRegister').onclick = () => {
+      $('tabRegister').classList.add('active');
+      $('tabLogin').classList.remove('active');
+      $('formRegister').classList.remove('hidden');
+      $('formLogin').classList.add('hidden');
+    };
+
+    $('formRegister').onsubmit = e => {
+      e.preventDefault();
+      const name = $('regName').value.trim();
+      const email = $('regEmail').value.trim().toLowerCase();
+      const pass = $('regPass').value;
+
+      const users = getUsers();
+      if (users.some(u => u.email === email)) {
+        setAuthStatus('Este e-mail já está cadastrado.', 'err');
+        return;
+      }
+
+      users.push({ name, email, pass });
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      $('formRegister').reset();
+      $('tabLogin').click();
+      $('loginEmail').value = email;
+      setAuthStatus('Cadastro realizado com sucesso.', 'ok');
+    };
+
+    $('formLogin').onsubmit = e => {
+      e.preventDefault();
+      const email = $('loginEmail').value.trim().toLowerCase();
+      const pass = $('loginPass').value;
+
+      const user = getUsers().find(u => u.email === email && u.pass === pass);
+      if (!user) {
+        setAuthStatus('E-mail ou senha incorretos.', 'err');
+        return;
+      }
+
+      localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+      $('formLogin').reset();
+      setAuthStatus(`Olá, ${user.name}! Seu acesso foi liberado.`, 'ok');
+      updateUIForSession();
+    };
+
+    $('btnLogout').onclick = () => {
+      localStorage.removeItem(SESSION_KEY);
+      setAuthStatus('Você saiu com segurança.');
+      updateUIForSession();
+    };
+
+    // --- Lógica do Codificador ---
     const map = {
       a:'🍎', b:'🐻', c:'🌙', d:'🐬', e:'⭐', f:'🦊', g:'🍇', h:'🏠', i:'🍦', j:'🧩',
       k:'🔑', l:'🦁', m:'🌈', n:'🎵', o:'🐙', p:'🍕', q:'👑', r:'🚀', s:'☀️', t:'🐢',
@@ -135,7 +573,7 @@
           let h = '';
           for (i++; i < a.length && a[i] !== END; i++) {
             const n = hexEmoji.indexOf(a[i]);
-            if (n < 0) throw Error('Código especial inválido na sequência.');
+            if (n < 0) throw Error('Código especial inválido.');
             h += n.toString(16);
           }
           if (i >= a.length || !h) throw Error('Código especial incompleto.');
@@ -144,58 +582,45 @@
           continue;
         }
         const c = rev[t];
-        if (c === undefined) {
-          if (/^[a-zA-Z0-9]+$/.test(t)) {
-            throw Error('Você inseriu texto normal. Cole uma sequência de emojis para decodificar.');
-          }
-          throw Error('Emoji não reconhecido: ' + t);
-        }
+        if (c === undefined) throw Error('Emoji não reconhecido: ' + t);
         out += up ? c.toLocaleUpperCase('pt-BR') : c;
         up = false;
       }
       return out;
     }
 
-    const $ = id => document.getElementById(id);
-    const status = $('status');
-
-    function setStatus(msg, isError = false) {
-      status.textContent = msg;
-      status.className = isError ? 'status error' : 'status';
+    function setToolStatus(msg, type = '') {
+      const el = $('toolStatus');
+      el.textContent = msg;
+      el.className = 'status-bar' + (type ? ' ' + type : '');
     }
 
-    $('enc').onclick = () => {
-      if (!$('entrada').value.trim()) {
-        setStatus('Digite uma mensagem primeiro.', true);
+    $('btnEnc').onclick = () => {
+      if (!$('entrada').value) {
+        setToolStatus('Digite uma mensagem primeiro.', 'err');
         return;
       }
       $('saida').value = encode($('entrada').value);
-      setStatus('Mensagem codificada com sucesso!');
+      setToolStatus('Mensagem codificada com sucesso.', 'ok');
     };
 
-    $('dec').onclick = () => {
+    $('btnDec').onclick = () => {
       if (!$('entrada').value.trim()) {
-        setStatus('Cole os emojis no campo acima para decodificar.', true);
+        setToolStatus('Cole uma sequência de emojis para decodificar.', 'err');
         return;
       }
       try {
         $('saida').value = decode($('entrada').value);
-        setStatus('Mensagem decodificada!');
+        setToolStatus('Mensagem decodificada com sucesso.', 'ok');
       } catch (e) {
         $('saida').value = '';
-        setStatus(e.message, true);
+        setToolStatus(e.message, 'err');
       }
     };
 
-    $('clear').onclick = () => {
-      $('entrada').value = '';
-      $('saida').value = '';
-      setStatus('Campos limpos.');
-    };
-
-    $('copy').onclick = async () => {
+    $('btnCopy').onclick = async () => {
       if (!$('saida').value) {
-        setStatus('Não há resultado para copiar.', true);
+        setToolStatus('Não há resultado para copiar.', 'err');
         return;
       }
       try {
@@ -204,10 +629,23 @@
         $('saida').select();
         document.execCommand('copy');
       }
-      setStatus('Resultado copiado para a área de transferência!');
+      setToolStatus('Resultado copiado para a área de transferência.', 'ok');
     };
 
-    // Registro opcional de Service Worker para suporte offline (PWA)
+    $('btnExample').onclick = () => {
+      $('entrada').value = 'Olá, Brasil! Sua mensagem secreta chegou. BR';
+      $('saida').value = '';
+      setToolStatus('Exemplo brasileiro inserido no campo de mensagem.', 'ok');
+    };
+
+    $('btnClear').onclick = () => {
+      $('entrada').value = '';
+      $('saida').value = '';
+      setToolStatus('Campos limpos.');
+    };
+
+    updateUIForSession();
+
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
