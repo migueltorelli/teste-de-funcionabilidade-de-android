@@ -1,0 +1,10 @@
+{
+  "name": "CNX Emoji Encoder",
+  "short_name": "CNX Emoji",
+  "description": "Transforme mensagens em emojis e decodifique quando quiser.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#08111f",
+  "theme_color": "#08111f",
+  "orientation": "portrait"
+}
